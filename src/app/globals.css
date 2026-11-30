@@ -11,6 +11,16 @@
   --color-accent: #4f46e5;
   --color-accent-hover: #4338ca;
   --color-accent-soft: #eef2ff;
+  --color-accent-strong: #3730a3;
+  --color-highlight: #f59e0b;
+  --color-highlight-soft: #fffbeb;
+  --color-success: #059669;
+  --color-success-soft: #ecfdf5;
+  --color-warning: #d97706;
+  --color-warning-soft: #fffbeb;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -8px rgb(79 70 229 / 0.15);
 }
 
 :root {
@@ -82,6 +92,22 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.bg-hero {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, #e0e7ff 0%, transparent 60%),
+    radial-gradient(40rem 24rem at -10% 20%, #fef3c7 0%, transparent 55%);
+}
+
+/* Latar lembut untuk seluruh halaman: cahaya kuning dan indigo bergantian dari atas ke bawah */
+.bg-page {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(44rem 30rem at 92% 0%, #e0e7ff 0%, transparent 65%),
+    radial-gradient(38rem 28rem at 0% 20%, #fef3c7 0%, transparent 60%),
+    radial-gradient(44rem 30rem at 100% 50%, #e0e7ff 0%, transparent 65%),
+    radial-gradient(38rem 28rem at 0% 80%, #fef3c7 0%, transparent 60%);
 }
 
 /* Pola garis miring halus untuk bar grafik tidak aktif (terinspirasi referensi visual) */

@@ -24,12 +24,12 @@ export function TutorProfilForm({ profile }: TutorProfilFormProps) {
   return (
     <section
       aria-labelledby="tutor-profile-form-heading"
-      className="rounded-2xl border border-border bg-canvas p-6"
+      className="rounded-3xl border border-border bg-canvas p-6 sm:p-8"
     >
       <div className="border-b border-border pb-4">
         <h2
           id="tutor-profile-form-heading"
-          className="text-base font-semibold text-ink"
+          className="text-lg font-bold text-ink"
         >
           Informasi Pengajar
         </h2>
@@ -59,7 +59,7 @@ export function TutorProfilForm({ profile }: TutorProfilFormProps) {
               autoComplete="name"
               aria-invalid={namaError ? "true" : "false"}
               aria-describedby={namaError ? "tutor-nm-err" : undefined}
-              className="min-h-[48px] w-full rounded-xl border border-border bg-canvas px-3.5 py-2.5 text-base text-ink focus:border-accent"
+              className="min-h-[48px] w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base text-ink shadow-sm transition-colors focus:border-accent focus:ring-4 focus:ring-indigo-100"
             />
             {namaError ? (
               <p id="tutor-nm-err" className="mt-1.5 text-xs text-red-700">
@@ -83,7 +83,7 @@ export function TutorProfilForm({ profile }: TutorProfilFormProps) {
               required
               aria-invalid={kehlianError ? "true" : "false"}
               aria-describedby={kehlianError ? "tutor-kehlian-err" : undefined}
-              className="min-h-[48px] w-full rounded-xl border border-border bg-canvas px-3.5 py-2.5 text-base text-ink focus:border-accent"
+              className="min-h-[48px] w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base text-ink shadow-sm transition-colors focus:border-accent focus:ring-4 focus:ring-indigo-100"
             />
             {kehlianError ? (
               <p id="tutor-kehlian-err" className="mt-1.5 text-xs text-red-700">
@@ -116,7 +116,7 @@ export function TutorProfilForm({ profile }: TutorProfilFormProps) {
           <button
             type="submit"
             disabled={isPending}
-            className="min-h-[48px] rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+            className="min-h-[48px] rounded-xl bg-accent px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isPending ? "Menyimpan Perubahan..." : "Simpan Perubahan"}
           </button>
