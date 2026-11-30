@@ -37,7 +37,7 @@ export function AnggotaProfilForm({ profile }: AnggotaProfilFormProps) {
         </p>
       </div>
 
-      <form action={formAction} method="POST" className="mt-5 space-y-4">
+      <form action={formAction} className="mt-5 space-y-4">
         <ActionNotice error={state.error} success={state.success} />
 
         <div className="grid gap-4 sm:grid-cols-2">

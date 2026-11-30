@@ -87,7 +87,7 @@ export function TugasRowActions({
         >
           Perbarui Tugas &amp; Tenggat
         </h1>
-        <form action={formAction} method="POST" className="mt-4 space-y-3.5">
+        <form action={formAction} className="mt-4 space-y-3.5">
           <ActionNotice error={state.error} />
           <input type="hidden" name="id_tgs" value={idTgs} />
           <div>

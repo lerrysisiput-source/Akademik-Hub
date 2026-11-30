@@ -175,7 +175,7 @@ export function AdminAnggotaManager({ anggotaList }: AdminAnggotaManagerProps) {
         <h1 id="create-anggota-title" className="text-lg font-bold text-ink">
           Tambah Akun Anggota
         </h1>
-        <form action={createAction} method="POST" className="mt-4 space-y-3.5">
+        <form action={createAction} className="mt-4 space-y-3.5">
           <ActionNotice error={createState.error} />
           <div>
             <label
@@ -275,7 +275,6 @@ export function AdminAnggotaManager({ anggotaList }: AdminAnggotaManagerProps) {
           <form
             key={editingAnggota.id_agta}
             action={editAction}
-            method="POST"
             className="mt-4 space-y-3.5"
           >
             <ActionNotice error={editState.error} />

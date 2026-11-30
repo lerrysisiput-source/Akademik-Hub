@@ -22,7 +22,6 @@ export function TugasForm({ courses }: TugasFormProps) {
   return (
     <form
       action={formAction}
-      method="POST"
       className="space-y-4 rounded-2xl border border-border bg-canvas p-6"
     >
       <ActionNotice error={state.error} success={state.success} />

@@ -170,7 +170,7 @@ export function AdminTutorManager({ tutors }: AdminTutorManagerProps) {
         <h1 id="create-tutor-title" className="text-lg font-bold text-ink">
           Tambah Akun Tutor
         </h1>
-        <form action={createAction} method="POST" className="mt-4 space-y-3.5">
+        <form action={createAction} className="mt-4 space-y-3.5">
           <ActionNotice error={createState.error} />
           <div>
             <label
@@ -265,7 +265,6 @@ export function AdminTutorManager({ tutors }: AdminTutorManagerProps) {
           <form
             key={editingTutor.id_tutor}
             action={editAction}
-            method="POST"
             className="mt-4 space-y-3.5"
           >
             <ActionNotice error={editState.error} />

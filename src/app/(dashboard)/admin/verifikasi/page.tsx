@@ -24,8 +24,8 @@ export default async function AdminVerifikasiPage() {
           Verifikasi Kursus
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Kursus yang dibuat oleh Tutor harus diverifikasi Admin (`id_admin`)
-          sebelum muncul di katalog Anggota.
+          Kursus yang dibuat Tutor perlu ditinjau dan diverifikasi
+          Admin sebelum tampil di katalog Anggota.
         </p>
       </div>
 

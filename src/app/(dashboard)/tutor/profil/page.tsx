@@ -19,14 +19,14 @@ export default async function TutorProfilPage() {
       userName={session.profile.nm_tutor}
       subtitle={session.profile.kehlian}
       email={session.profile.email}
-      badgeLabel="Tutor Pengajar"
+      badgeLabel="Tutor"
       badgeTone="accent"
       avatarUrl={session.avatarUrl}
       metrics={[
         { label: "Total Kursus Diampu", value: data.courses.length },
         { label: "Kursus Terverifikasi", value: verifiedCount },
         { label: "Materi Pembelajaran", value: data.materials.length },
-        { label: "Peserta Terdaftar", value: data.enrollments.length },
+        { label: "Anggota Terdaftar", value: data.enrollments.length },
       ]}
       formSlot={<TutorProfilForm profile={session.profile} />}
     />

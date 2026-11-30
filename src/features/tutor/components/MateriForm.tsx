@@ -23,8 +23,6 @@ export function MateriForm({ courses }: MateriFormProps) {
   return (
     <form
       action={formAction}
-      method="POST"
-      encType="multipart/form-data"
       className="space-y-4 rounded-2xl border border-border bg-canvas p-6"
     >
       <ActionNotice error={state.error} success={state.success} />

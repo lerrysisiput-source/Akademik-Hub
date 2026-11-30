@@ -13,11 +13,23 @@ const toneStyles: Record<BadgeTone, string> = {
   danger: "border-red-200 bg-red-50 text-red-800",
 };
 
+const dotStyles: Record<BadgeTone, string> = {
+  neutral: "bg-slate-400",
+  accent: "bg-indigo-500",
+  success: "bg-emerald-500",
+  warning: "bg-amber-500",
+  danger: "bg-red-500",
+};
+
 export function StatusBadge({ label, tone = "neutral" }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${toneStyles[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${toneStyles[tone]}`}
     >
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${dotStyles[tone]}`}
+        aria-hidden="true"
+      />
       {label}
     </span>
   );

@@ -88,7 +88,7 @@ export function LoginForm({ redirectTo, initialError }: LoginFormProps) {
         </div>
       ) : null}
 
-      <form action={formAction} method="POST" className="space-y-4">
+      <form action={formAction} className="space-y-4">
         <input type="hidden" name="mode" value={mode} />
         {redirectTo ? (
           <input type="hidden" name="redirectTo" value={redirectTo} />

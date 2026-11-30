@@ -81,7 +81,7 @@ export function AvatarUploadPanel({
   return (
     <section
       aria-labelledby="avatar-section-heading"
-      className="rounded-2xl border border-border bg-canvas p-5"
+      className="rounded-3xl border border-border bg-canvas p-6"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -105,10 +105,10 @@ export function AvatarUploadPanel({
             alt={`Pratinjau foto profil ${userName}`}
             width={88}
             height={88}
-            className="h-[88px] w-[88px] shrink-0 rounded-2xl border border-border object-cover"
+            className="h-24 w-24 shrink-0 rounded-3xl border-4 border-white object-cover shadow-md ring-1 ring-border"
           />
         ) : (
-          <div className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-2xl border border-border bg-subtle text-xl font-bold text-accent">
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-linear-to-br from-indigo-500 to-violet-500 text-2xl font-bold text-white shadow-md">
             {getInitials(userName)}
           </div>
         )}
@@ -135,8 +135,6 @@ export function AvatarUploadPanel({
 
         <form
           action={formAction}
-          method="POST"
-          encType="multipart/form-data"
           className="space-y-3"
         >
           <div>
@@ -154,7 +152,7 @@ export function AvatarUploadPanel({
               accept="image/jpeg,image/png,image/webp"
               disabled={disabled || isUploading}
               onChange={handleFileChange}
-              className="block w-full rounded-xl border border-border bg-subtle p-2 text-sm text-ink file:mr-3 file:rounded-lg file:border-0 file:bg-canvas file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink"
+              className="block w-full rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/60 p-2.5 text-sm text-ink-muted file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-accent file:shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 
@@ -162,7 +160,7 @@ export function AvatarUploadPanel({
             <button
               type="submit"
               disabled={disabled || isUploading || !selectedFileName}
-              className="min-h-[44px] rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
+              className="min-h-[44px] rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
             >
               {isUploading ? "Mengunggah..." : "Simpan Foto"}
             </button>
@@ -172,7 +170,7 @@ export function AvatarUploadPanel({
                 type="button"
                 disabled={disabled || isRemoving || isUploading}
                 onClick={handleRemoveAvatar}
-                className="min-h-[44px] rounded-xl border border-border bg-canvas px-4 py-2 text-xs font-medium text-ink hover:bg-subtle disabled:opacity-50"
+                className="min-h-[44px] rounded-xl border border-border bg-canvas px-5 py-2 text-sm font-medium text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isRemoving ? "Menghapus..." : "Hapus Foto"}
               </button>

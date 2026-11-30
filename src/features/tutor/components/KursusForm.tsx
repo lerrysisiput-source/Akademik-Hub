@@ -53,7 +53,6 @@ export function KursusForm({
     <div className="space-y-6">
       <form
         action={formAction}
-        method="POST"
         className="space-y-4 rounded-2xl border border-border bg-canvas p-6"
       >
         <ActionNotice error={state.error} success={state.success} />

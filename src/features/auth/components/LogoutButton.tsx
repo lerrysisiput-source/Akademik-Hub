@@ -22,7 +22,7 @@ function LogoutSubmitButton({ className }: { className?: string }) {
 
 export function LogoutButton({ className }: { className?: string }) {
   return (
-    <form action={logoutAction} method="POST">
+    <form action={logoutAction}>
       <LogoutSubmitButton className={className} />
     </form>
   );

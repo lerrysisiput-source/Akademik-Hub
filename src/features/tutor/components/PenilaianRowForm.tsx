@@ -26,7 +26,6 @@ export function PenilaianRowForm({
     <div className="space-y-1">
       <form
         action={formAction}
-        method="POST"
         className="flex items-center justify-end gap-2 sm:justify-start"
       >
         <input type="hidden" name="id_agta" value={idAgta} />
