@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { matchesDeclaredType } from "@/services/file-signature";
 import { toUserError } from "@/utils/errors";
 
 export const MATERI_BUCKET = "materi";
@@ -66,7 +67,7 @@ export async function uploadMateriFile(
   if (file.size > MATERI_MAX_BYTES) {
     return { error: "Ukuran berkas materi maksimal 20 MB." };
   }
-  if (file.type && !MATERI_MIME_TYPES.has(file.type)) {
+  if (!file.type || !MATERI_MIME_TYPES.has(file.type)) {
     return {
       error:
         "Tipe berkas tidak didukung. Gunakan PDF, DOC/DOCX, PPT/PPTX, MP4/WebM, gambar, atau TXT.",
@@ -76,11 +77,14 @@ export async function uploadMateriFile(
   const safeName = sanitizeFileName(file.name);
   const objectPath = `${courseId}/${crypto.randomUUID()}-${safeName}`;
   const buffer = new Uint8Array(await file.arrayBuffer());
+  if (!matchesDeclaredType(file.type, buffer)) {
+    return { error: "Isi berkas tidak sesuai dengan tipenya. Pastikan berkas tidak rusak dan bukan file lain yang diganti ekstensinya." };
+  }
 
   const { error } = await supabase.storage
     .from(MATERI_BUCKET)
     .upload(objectPath, buffer, {
-      contentType: file.type || "application/octet-stream",
+      contentType: file.type,
       upsert: false,
     });
 
@@ -103,7 +107,7 @@ export async function uploadJawabanFile(
   if (file.size > JAWABAN_MAX_BYTES) {
     return { error: "Ukuran berkas jawaban maksimal 15 MB." };
   }
-  if (file.type && !JAWABAN_MIME_TYPES.has(file.type)) {
+  if (!file.type || !JAWABAN_MIME_TYPES.has(file.type)) {
     return {
       error:
         "Tipe berkas tidak didukung. Gunakan PDF, DOC/DOCX, ZIP, gambar, atau TXT.",
@@ -113,11 +117,14 @@ export async function uploadJawabanFile(
   const safeName = sanitizeFileName(file.name);
   const objectPath = `${tugasId}/${anggotaId}/${crypto.randomUUID()}-${safeName}`;
   const buffer = new Uint8Array(await file.arrayBuffer());
+  if (!matchesDeclaredType(file.type, buffer)) {
+    return { error: "Isi berkas tidak sesuai dengan tipenya. Pastikan berkas tidak rusak dan bukan file lain yang diganti ekstensinya." };
+  }
 
   const { error } = await supabase.storage
     .from(JAWABAN_BUCKET)
     .upload(objectPath, buffer, {
-      contentType: file.type || "application/octet-stream",
+      contentType: file.type,
       upsert: false,
     });
 
@@ -164,6 +171,9 @@ export async function uploadAvatarFile(
         : "jpg";
   const objectPath = `${authUserId}/avatar-${crypto.randomUUID()}.${ext}`;
   const buffer = new Uint8Array(await file.arrayBuffer());
+  if (!matchesDeclaredType(file.type, buffer)) {
+    return { error: "Isi berkas tidak sesuai dengan tipenya. Pastikan berkas tidak rusak dan bukan file lain yang diganti ekstensinya." };
+  }
 
   const { error } = await supabase.storage
     .from(AVATARS_BUCKET)

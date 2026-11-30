@@ -11,7 +11,9 @@ import type {
 } from "@/types/database";
 import {
   buildDailyActivitySeries,
+  buildDailySeriesFromDayCounts,
   buildWeeklyActivitySeries,
+  buildWeeklySeriesFromDayCounts,
 } from "@/utils/activity";
 
 export async function getPublicCourses(): Promise<PublicVerifiedCourse[]> {
@@ -39,87 +41,58 @@ export interface CourseWithMeta extends KursusRow {
 export async function getAdminOverviewData() {
   const supabase = await createSupabaseServerClient();
 
-  const [
-    tutorsRes,
-    anggotaRes,
-    kursusRes,
-    materiRes,
-    tugasRes,
-    mendaftarRes,
-    pengumpulanRes,
-    adminsRes,
-  ] = await Promise.all([
-    supabase.from("tutor").select("id_tutor, auth_user_id, nm_tutor, kehlian, email"),
-    supabase.from("anggota").select("id_agta, auth_user_id, nm_agta, status, email"),
+  // Angka total, hitungan per kursus, dan aktivitas dihitung di database (migration 0006)
+  // agar tidak terpotong batas 1000 baris PostgREST.
+  const [statsRes, coursesRes, tutorsRes, adminsRes] = await Promise.all([
+    supabase.rpc("admin_overview_stats"),
     supabase.from("kursus").select("id_krsus, id_admin, id_tutor, nm_krsus"),
-    supabase.from("materi").select("id_mtr, id_krsus"),
-    supabase.from("tugas").select("id_tgs, id_krsus"),
-    supabase.from("mendaftar").select("id_agta, id_krsus, tgl_dftr"),
-    supabase.from("mengumpulkan_tugas").select("id_agta, id_tgs, nilai, tgl_kmpl"),
+    supabase.from("tutor").select("id_tutor, nm_tutor, kehlian"),
     supabase.from("admin").select("id_admin, nm_admin"),
   ]);
 
+  if (statsRes.error || !statsRes.data) {
+    console.error("[dashboard] admin_overview_stats gagal", statsRes.error);
+    throw new Error(
+      "Statistik admin gagal dimuat. Pastikan migration 0006_admin_overview_stats.sql sudah dijalankan.",
+    );
+  }
+
+  const stats = statsRes.data;
+  const courses = coursesRes.data ?? [];
   const tutors = tutorsRes.data ?? [];
-  const anggota = anggotaRes.data ?? [];
-  const courses = kursusRes.data ?? [];
-  const materials = materiRes.data ?? [];
-  const assignments = tugasRes.data ?? [];
-  const enrollments = mendaftarRes.data ?? [];
-  const submissions = pengumpulanRes.data ?? [];
   const admins = adminsRes.data ?? [];
 
   const tutorMap = new Map(tutors.map((t) => [t.id_tutor, t]));
   const adminMap = new Map(admins.map((a) => [a.id_admin, a.nm_admin]));
-
-  const materiCountMap = new Map<string, number>();
-  for (const m of materials) {
-    materiCountMap.set(m.id_krsus, (materiCountMap.get(m.id_krsus) ?? 0) + 1);
-  }
-
-  const tugasCountMap = new Map<string, number>();
-  for (const t of assignments) {
-    tugasCountMap.set(t.id_krsus, (tugasCountMap.get(t.id_krsus) ?? 0) + 1);
-  }
-
-  const enrollCountMap = new Map<string, number>();
-  for (const e of enrollments) {
-    enrollCountMap.set(e.id_krsus, (enrollCountMap.get(e.id_krsus) ?? 0) + 1);
-  }
+  const countMap = new Map(stats.course_counts.map((c) => [c.id_krsus, c]));
 
   const enrichedCourses: CourseWithMeta[] = courses.map((c) => {
     const tutor = tutorMap.get(c.id_tutor);
+    const counts = countMap.get(c.id_krsus);
     return {
       ...c,
       tutorName: tutor?.nm_tutor ?? "Tutor",
       tutorExpertise: tutor?.kehlian ?? "-",
       adminName: c.id_admin ? (adminMap.get(c.id_admin) ?? "Admin") : null,
-      totalMateri: materiCountMap.get(c.id_krsus) ?? 0,
-      totalTugas: tugasCountMap.get(c.id_krsus) ?? 0,
-      totalPendaftar: enrollCountMap.get(c.id_krsus) ?? 0,
+      totalMateri: counts?.total_materi ?? 0,
+      totalTugas: counts?.total_tugas ?? 0,
+      totalPendaftar: counts?.total_pendaftar ?? 0,
     };
   });
 
-  const verifiedCount = courses.filter((c) => c.id_admin !== null).length;
-  const pendingCount = courses.length - verifiedCount;
-  const gradedCount = submissions.filter((s) => s.nilai !== null).length;
-  const activityTimestamps = [
-    ...enrollments.map((e) => e.tgl_dftr),
-    ...submissions.map((s) => s.tgl_kmpl),
-  ];
-
   return {
-    totalTutor: tutors.length,
-    totalAnggota: anggota.length,
-    totalKursus: courses.length,
-    verifiedKursus: verifiedCount,
-    pendingKursus: pendingCount,
-    totalPendaftaran: enrollments.length,
-    totalPengumpulan: submissions.length,
-    gradedSubmissions: gradedCount,
-    ungradedSubmissions: submissions.length - gradedCount,
+    totalTutor: stats.total_tutor,
+    totalAnggota: stats.total_anggota,
+    totalKursus: stats.total_kursus,
+    verifiedKursus: stats.verified_kursus,
+    pendingKursus: stats.total_kursus - stats.verified_kursus,
+    totalPendaftaran: stats.total_pendaftaran,
+    totalPengumpulan: stats.total_pengumpulan,
+    gradedSubmissions: stats.graded_pengumpulan,
+    ungradedSubmissions: stats.total_pengumpulan - stats.graded_pengumpulan,
     courses: enrichedCourses,
-    dailyActivity: buildDailyActivitySeries(activityTimestamps),
-    weeklyActivity: buildWeeklyActivitySeries(activityTimestamps),
+    dailyActivity: buildDailySeriesFromDayCounts(stats.activity),
+    weeklyActivity: buildWeeklySeriesFromDayCounts(stats.activity),
   };
 }
 
@@ -402,7 +375,8 @@ export async function getAnggotaDashboardData(id_agta: string) {
       .select("id_krsus, id_admin, id_tutor, nm_krsus")
       .not("id_admin", "is", null)
       .order("nm_krsus", { ascending: true }),
-    supabase.from("tutor").select("id_tutor, nm_tutor, kehlian"),
+    // Anggota tidak boleh membaca tabel tutor (ada email); pakai view publik.
+    supabase.from("tutor_public").select("id_tutor, nm_tutor, kehlian"),
     supabase
       .from("mendaftar")
       .select("id_agta, id_krsus, tgl_dftr, tgl_bkhir")

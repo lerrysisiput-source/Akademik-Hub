@@ -14,6 +14,25 @@ export type MateriTipe =
   | "presentasi"
   | "tautan";
 
+/** Hasil RPC admin_overview_stats() (migration 0006). */
+export type AdminOverviewStats = {
+  total_tutor: number;
+  total_anggota: number;
+  total_kursus: number;
+  verified_kursus: number;
+  total_pendaftaran: number;
+  total_pengumpulan: number;
+  graded_pengumpulan: number;
+  course_counts: Array<{
+    id_krsus: string;
+    total_materi: number;
+    total_tugas: number;
+    total_pendaftar: number;
+  }>;
+  /** Aktivitas harian 28 hari terakhir (UTC). */
+  activity: Array<{ day: string; count: number }>;
+};
+
 export type AdminRow = {
   id_admin: string;
   auth_user_id: string;
@@ -307,7 +326,13 @@ export type Database = {
         ];
       };
     };
-    Views: Record<string, never>;
+    Views: {
+      // Data publik tutor (tanpa email); lihat supabase/migrations/0005_*.sql
+      tutor_public: {
+        Row: Pick<TutorRow, "id_tutor" | "nm_tutor" | "kehlian">;
+        Relationships: [];
+      };
+    };
     Functions: {
       get_admin_login_email: {
         Args: { p_usrnm: string };
@@ -316,6 +341,10 @@ export type Database = {
       get_public_verified_courses: {
         Args: Record<string, never>;
         Returns: PublicVerifiedCourse[];
+      };
+      admin_overview_stats: {
+        Args: Record<string, never>;
+        Returns: AdminOverviewStats;
       };
     };
     Enums: Record<string, never>;

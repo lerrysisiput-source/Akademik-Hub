@@ -1,0 +1,5 @@
+# Samakan line ending di semua OS (Windows memakai CRLF secara default)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary

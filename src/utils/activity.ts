@@ -61,3 +61,61 @@ export function buildWeeklyActivitySeries(
     count,
   }));
 }
+
+/** Jumlah aktivitas per hari (hari dalam UTC, format YYYY-MM-DD), hasil agregasi di database. */
+export interface DayCount {
+  day: string;
+  count: number;
+}
+
+/** Sama seperti buildDailyActivitySeries, tetapi dari hitungan harian yang sudah diagregasi DB. */
+export function buildDailySeriesFromDayCounts(
+  dayCounts: DayCount[],
+  daysCount = 7,
+): ActivityPoint[] {
+  const now = new Date();
+  const countByDay = new Map(dayCounts.map((d) => [d.day, d.count]));
+  const points: ActivityPoint[] = [];
+
+  for (let i = daysCount - 1; i >= 0; i -= 1) {
+    const d = new Date(now);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    points.push({
+      label: DAY_LABELS[d.getDay()] ?? key.slice(5),
+      count: countByDay.get(key) ?? 0,
+    });
+  }
+
+  return points;
+}
+
+/** Sama seperti buildWeeklyActivitySeries, tetapi dari hitungan harian yang sudah diagregasi DB. */
+export function buildWeeklySeriesFromDayCounts(
+  dayCounts: DayCount[],
+  weeksCount = 4,
+): ActivityPoint[] {
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const today = new Date();
+  const todayUtcMs = Date.UTC(
+    today.getUTCFullYear(),
+    today.getUTCMonth(),
+    today.getUTCDate(),
+  );
+  const counts = new Array<number>(weeksCount).fill(0);
+
+  for (const { day, count } of dayCounts) {
+    const dayMs = Date.parse(`${day}T00:00:00Z`);
+    if (Number.isNaN(dayMs)) continue;
+    const daysAgo = Math.round((todayUtcMs - dayMs) / msPerDay);
+    if (daysAgo < 0) continue;
+    const weekAgo = Math.floor(daysAgo / 7);
+    if (weekAgo < weeksCount) {
+      const idx = weeksCount - 1 - weekAgo;
+      counts[idx] = (counts[idx] ?? 0) + count;
+    }
+  }
+
+  return counts.map((count, index) => ({ label: `Mg ${index + 1}`, count }));
+}

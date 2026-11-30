@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit test (validasi tipe berkas)
+        run: npm test
+
+      - name: Uji trigger & RLS database (PGlite)
+        run: npm run test:db
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy-key
+          NEXT_TELEMETRY_DISABLED: 1
+
+      # Tidak menggagalkan build: next/postcss/zod butuh upgrade major (lihat review T-19).
+      - name: Audit dependensi
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
