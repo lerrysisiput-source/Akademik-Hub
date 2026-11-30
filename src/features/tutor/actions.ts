@@ -9,6 +9,10 @@ import {
   removeStorageFileIfInternal,
   uploadMateriFile,
 } from "@/services/storage.service";
+import {
+  collectCourseArtifacts,
+  purgeStorageArtifacts,
+} from "@/services/storage-cleanup.service";
 import { mapZodIssues, type ActionResult } from "@/utils/form-state";
 import {
   kursusSchema,
@@ -18,10 +22,14 @@ import {
   tutorProfilSchema,
   uuidSchema,
 } from "@/validations/platform";
+import { toUserError } from "@/utils/errors";
+
+// Input <input type="datetime-local"> tidak membawa zona waktu; diasumsikan waktu lokal aplikasi (WIB).
+const APP_UTC_OFFSET = "+07:00";
 
 function normalizeDeadlineToIso(rawDeadline: string): string {
   const hasOffset = /(?:Z|[+-]\d{2}:\d{2})$/i.test(rawDeadline);
-  const candidate = hasOffset ? rawDeadline : `${rawDeadline}:00+07:00`;
+  const candidate = hasOffset ? rawDeadline : `${rawDeadline}:00${APP_UTC_OFFSET}`;
   const parsed = new Date(candidate);
   if (Number.isNaN(parsed.getTime())) {
     return new Date(rawDeadline).toISOString();
@@ -53,7 +61,7 @@ export async function createKursusAction(
   });
 
   if (error) {
-    return { error: `Gagal membuat kursus: ${error.message}` };
+    return { error: toUserError("Gagal membuat kursus", error) };
   }
 
   revalidatePath("/tutor");
@@ -92,7 +100,7 @@ export async function updateKursusAction(
     .eq("id_tutor", session.profile.id_tutor);
 
   if (error) {
-    return { error: `Gagal memperbarui kursus: ${error.message}` };
+    return { error: toUserError("Gagal memperbarui kursus", error) };
   }
 
   revalidatePath("/tutor");
@@ -122,14 +130,8 @@ export async function deleteKursusAction(
     return { error: "Kursus tidak ditemukan atau bukan milik Anda." };
   }
 
-  const { data: materials } = await supabase
-    .from("materi")
-    .select("fl_mtr")
-    .eq("id_krsus", parsedId.data);
-
-  for (const item of materials ?? []) {
-    await removeStorageFileIfInternal(supabase, MATERI_BUCKET, item.fl_mtr);
-  }
+  // Kumpulkan referensi berkas SEBELUM hapus (cascade menghilangkannya), hapus berkas SESUDAH DB sukses.
+  const artifacts = await collectCourseArtifacts(supabase, [parsedId.data]);
 
   const { error } = await supabase
     .from("kursus")
@@ -138,8 +140,10 @@ export async function deleteKursusAction(
     .eq("id_tutor", session.profile.id_tutor);
 
   if (error) {
-    return { error: `Gagal menghapus kursus: ${error.message}` };
+    return { error: toUserError("Gagal menghapus kursus", error) };
   }
+
+  await purgeStorageArtifacts(artifacts);
 
   revalidatePath("/tutor");
   revalidatePath("/tutor/kursus");
@@ -216,7 +220,7 @@ export async function createMateriAction(
         storedPathOrUrl,
       );
     }
-    return { error: `Gagal menyimpan materi: ${error.message}` };
+    return { error: toUserError("Gagal menyimpan materi", error) };
   }
 
   revalidatePath("/tutor");
@@ -253,16 +257,17 @@ export async function deleteMateriAction(idMtr: string): Promise<ActionResult> {
     return { error: "Anda tidak berhak menghapus materi ini." };
   }
 
-  await removeStorageFileIfInternal(supabase, MATERI_BUCKET, materi.fl_mtr);
-
   const { error } = await supabase
     .from("materi")
     .delete()
     .eq("id_mtr", parsedId.data);
 
   if (error) {
-    return { error: `Gagal menghapus materi: ${error.message}` };
+    return { error: toUserError("Gagal menghapus materi", error) };
   }
+
+  // Berkas dihapus setelah baris DB berhasil dihapus agar tidak ada materi yang kehilangan berkasnya.
+  await removeStorageFileIfInternal(supabase, MATERI_BUCKET, materi.fl_mtr);
 
   revalidatePath("/tutor");
   revalidatePath("/tutor/materi");
@@ -299,14 +304,22 @@ export async function createTugasAction(
     return { error: "Kursus tidak ditemukan atau bukan milik Anda." };
   }
 
+  const deadlineIso = normalizeDeadlineToIso(parsed.data.deadline);
+  if (new Date(deadlineIso).getTime() <= Date.now()) {
+    return {
+      error: "Tenggat waktu harus berada di masa depan.",
+      fieldErrors: { deadline: "Tenggat waktu harus berada di masa depan." },
+    };
+  }
+
   const { error } = await supabase.from("tugas").insert({
     id_krsus: parsed.data.id_krsus,
     jdl_tgs: parsed.data.jdl_tgs,
-    deadline: normalizeDeadlineToIso(parsed.data.deadline),
+    deadline: deadlineIso,
   });
 
   if (error) {
-    return { error: `Gagal membuat tugas: ${error.message}` };
+    return { error: toUserError("Gagal membuat tugas", error) };
   }
 
   revalidatePath("/tutor");
@@ -358,7 +371,7 @@ export async function updateTugasDeadlineAction(
     .eq("id_tgs", idTgs.data);
 
   if (error) {
-    return { error: `Gagal memperbarui tugas: ${error.message}` };
+    return { error: toUserError("Gagal memperbarui tugas", error) };
   }
 
   revalidatePath("/tutor/tugas");
@@ -400,7 +413,7 @@ export async function deleteTugasAction(idTgs: string): Promise<ActionResult> {
     .eq("id_tgs", parsedId.data);
 
   if (error) {
-    return { error: `Gagal menghapus tugas: ${error.message}` };
+    return { error: toUserError("Gagal menghapus tugas", error) };
   }
 
   revalidatePath("/tutor");
@@ -457,7 +470,7 @@ export async function gradeSubmissionAction(
     .eq("id_tgs", parsed.data.id_tgs);
 
   if (error) {
-    return { error: `Gagal menyimpan nilai: ${error.message}` };
+    return { error: toUserError("Gagal menyimpan nilai", error) };
   }
 
   revalidatePath("/tutor");
@@ -494,7 +507,7 @@ export async function updateTutorProfilAction(
     .eq("id_tutor", session.profile.id_tutor);
 
   if (error) {
-    return { error: `Gagal memperbarui profil: ${error.message}` };
+    return { error: toUserError("Gagal memperbarui profil", error) };
   }
 
   revalidatePath("/tutor", "layout");

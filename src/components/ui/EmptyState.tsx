@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LearningIllustration } from "@/components/illustrations/LearningIllustration";
 
 interface EmptyStateProps {
   title: string;
@@ -15,16 +14,13 @@ export function EmptyState({
   actionLabel,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl bg-indigo-50/70 px-6 py-10 text-center">
-      <LearningIllustration className="w-40 sm:w-48" />
-      <h3 className="mt-4 text-lg font-bold text-ink">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-muted">
-        {description}
-      </p>
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-subtle px-6 py-10 text-center">
+      <h3 className="text-base font-semibold text-ink">{title}</h3>
+      <p className="mt-1.5 max-w-md text-sm text-ink-muted">{description}</p>
       {actionHref && actionLabel ? (
         <Link
           href={actionHref}
-          className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-amber-300"
+          className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
         >
           {actionLabel}
         </Link>

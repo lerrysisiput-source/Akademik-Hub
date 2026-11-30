@@ -27,7 +27,7 @@ export default async function AdminAnggotaPage({
           Manajemen Anggota
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Tambah, ubah status keanggotaan, atau hapus akun Anggota.
+          Tambah, ubah status kepesertaan, atau hapus akun Anggota.
         </p>
       </div>
 

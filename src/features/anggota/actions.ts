@@ -10,6 +10,7 @@ import {
 } from "@/services/storage.service";
 import { mapZodIssues, type ActionResult } from "@/utils/form-state";
 import { anggotaProfilSchema, uuidSchema } from "@/validations/platform";
+import { toUserError } from "@/utils/errors";
 
 export async function enrollKursusAction(
   idKrsus: string,
@@ -50,7 +51,7 @@ export async function enrollKursusAction(
     if (error.code === "23505") {
       return { error: "Anda sudah terdaftar pada kursus ini." };
     }
-    return { error: `Gagal mendaftar kursus: ${error.message}` };
+    return { error: toUserError("Gagal mendaftar kursus", error) };
   }
 
   revalidatePath("/anggota");
@@ -142,7 +143,7 @@ export async function submitTugasAction(
         JAWABAN_BUCKET,
         uploadRes.path,
       );
-      return { error: `Gagal memperbarui jawaban: ${updateErr.message}` };
+      return { error: toUserError("Gagal memperbarui jawaban", updateErr) };
     }
 
     await removeStorageFileIfInternal(
@@ -165,7 +166,7 @@ export async function submitTugasAction(
         JAWABAN_BUCKET,
         uploadRes.path,
       );
-      return { error: `Gagal mengirim jawaban: ${insertErr.message}` };
+      return { error: toUserError("Gagal mengirim jawaban", insertErr) };
     }
   }
 
@@ -211,7 +212,7 @@ export async function updateAnggotaProfilAction(
     .eq("id_agta", session.profile.id_agta);
 
   if (error) {
-    return { error: `Gagal memperbarui profil: ${error.message}` };
+    return { error: toUserError("Gagal memperbarui profil", error) };
   }
 
   revalidatePath("/anggota", "layout");

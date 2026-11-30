@@ -67,7 +67,7 @@ export default async function AnggotaDetailKursusPage({
       {!course.isEnrolled ? (
         <EmptyState
           title="Materi & Tugas Terkunci Sebelum Pendaftaran"
-          description="Materi pembelajaran dan tugas khusus untuk Anggota terdaftar. Silakan daftar pada kursus ini untuk mulai mengaksesnya."
+          description="Sesuai kebijakan keamanan RLS, materi pembelajaran dan tugas hanya dapat diakses setelah Anda mendaftar pada kursus ini."
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">

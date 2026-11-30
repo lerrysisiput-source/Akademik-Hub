@@ -60,7 +60,7 @@ export default async function AdminKursusPage({
     },
     {
       key: "stats",
-      header: "Materi / Tugas / Anggota",
+      header: "Materi / Tugas / Peserta",
       render: (row) => (
         <span className="tabular-nums">
           {row.totalMateri} / {row.totalTugas} / {row.totalPendaftar}
@@ -101,7 +101,7 @@ export default async function AdminKursusPage({
           Manajemen Kursus
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Pantau seluruh kursus, isi materi, tugas, serta jumlah anggota aktif.
+          Pantau seluruh kursus, isi materi, tugas, serta jumlah peserta aktif.
         </p>
       </div>
 

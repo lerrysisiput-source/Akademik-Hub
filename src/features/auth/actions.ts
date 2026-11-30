@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getAppUrl } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -101,7 +102,7 @@ export async function loginAction(
     ) {
       return {
         error:
-          "Email akun Anda belum dikonfirmasi. Klik tautan konfirmasi di kotak masuk/spam email Anda, atau konfirmasi akun melalui Supabase Dashboard > Authentication > Users.",
+          "Email akun Anda belum dikonfirmasi. Klik tautan konfirmasi di kotak masuk atau folder spam email Anda.",
       };
     }
 
@@ -158,7 +159,7 @@ export async function registerAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const appUrl = getAppUrl();
 
   const metadata =
     parsed.data.role === "tutor"

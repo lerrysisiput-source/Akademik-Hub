@@ -8,6 +8,7 @@ import {
   uploadAvatarFile,
 } from "@/services/storage.service";
 import type { ActionResult } from "@/utils/form-state";
+import { toUserError } from "@/utils/errors";
 
 export async function uploadAvatarAction(
   _prev: ActionResult,
@@ -54,7 +55,7 @@ export async function uploadAvatarAction(
 
   if (updateErr) {
     await removeAvatarFile(supabase, uploadRes.path);
-    return { error: `Gagal menyimpan foto profil: ${updateErr.message}` };
+    return { error: toUserError("Gagal menyimpan foto profil", updateErr) };
   }
 
   if (previousPath) {
@@ -93,7 +94,7 @@ export async function removeAvatarAction(): Promise<ActionResult> {
   });
 
   if (updateErr) {
-    return { error: `Gagal menghapus foto profil: ${updateErr.message}` };
+    return { error: toUserError("Gagal menghapus foto profil", updateErr) };
   }
 
   if (previousPath) {

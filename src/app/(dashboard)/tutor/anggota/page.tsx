@@ -58,7 +58,7 @@ export default async function TutorAnggotaPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-          Tutor | Anggota
+          Tutor | Peserta
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">
           Daftar Anggota Terdaftar
@@ -77,7 +77,7 @@ export default async function TutorAnggotaPage() {
         emptyState={
           <EmptyState
             title="Belum Ada Anggota Mendaftar"
-            description="Setelah kursus Anda diverifikasi Admin dan didaftari Anggota, daftar anggota akan muncul di sini."
+            description="Setelah kursus Anda diverifikasi Admin dan didaftari Anggota, daftar peserta akan muncul di sini."
           />
         }
       />

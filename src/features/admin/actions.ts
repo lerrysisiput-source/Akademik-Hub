@@ -5,9 +5,12 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireAuthRole } from "@/services/auth.service";
 import {
-  MATERI_BUCKET,
-  removeStorageFileIfInternal,
-} from "@/services/storage.service";
+  collectAnggotaArtifacts,
+  collectCourseArtifacts,
+  emptyArtifacts,
+  mergeArtifacts,
+  purgeStorageArtifacts,
+} from "@/services/storage-cleanup.service";
 import { mapZodIssues, type ActionResult } from "@/utils/form-state";
 import {
   adminCreateAnggotaSchema,
@@ -16,6 +19,7 @@ import {
   adminUpdateTutorSchema,
   uuidSchema,
 } from "@/validations/platform";
+import { toUserError } from "@/utils/errors";
 
 export async function verifyKursusAction(
   idKrsus: string,
@@ -36,7 +40,7 @@ export async function verifyKursusAction(
     .eq("id_krsus", parsedId.data);
 
   if (error) {
-    return { error: `Gagal memperbarui status verifikasi: ${error.message}` };
+    return { error: toUserError("Gagal memperbarui status verifikasi", error) };
   }
 
   revalidatePath("/", "layout");
@@ -64,14 +68,8 @@ export async function deleteKursusByAdminAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data: materials } = await supabase
-    .from("materi")
-    .select("fl_mtr")
-    .eq("id_krsus", parsedId.data);
-
-  for (const item of materials ?? []) {
-    await removeStorageFileIfInternal(supabase, MATERI_BUCKET, item.fl_mtr);
-  }
+  // Kumpulkan referensi berkas SEBELUM hapus (cascade menghilangkannya), hapus berkas SESUDAH DB sukses.
+  const artifacts = await collectCourseArtifacts(supabase, [parsedId.data]);
 
   const { error } = await supabase
     .from("kursus")
@@ -79,8 +77,10 @@ export async function deleteKursusByAdminAction(
     .eq("id_krsus", parsedId.data);
 
   if (error) {
-    return { error: `Gagal menghapus kursus: ${error.message}` };
+    return { error: toUserError("Gagal menghapus kursus", error) };
   }
+
+  await purgeStorageArtifacts(artifacts);
 
   revalidatePath("/admin");
   revalidatePath("/admin/kursus");
@@ -123,7 +123,7 @@ export async function createTutorByAdminAction(
     });
 
     if (error) {
-      return { error: `Gagal menambahkan tutor: ${error.message}` };
+      return { error: toUserError("Gagal menambahkan tutor", error) };
     }
   } catch {
     return { error: "Gagal menghubungi layanan admin Supabase." };
@@ -163,7 +163,7 @@ export async function updateTutorByAdminAction(
     .eq("id_tutor", parsed.data.id_tutor);
 
   if (error) {
-    return { error: `Gagal memperbarui tutor: ${error.message}` };
+    return { error: toUserError("Gagal memperbarui tutor", error) };
   }
 
   revalidatePath("/admin/tutor");
@@ -190,17 +190,32 @@ export async function deleteTutorByAdminAction(
     return { error: "Data tutor tidak ditemukan." };
   }
 
+  // Menghapus akun tutor men-cascade kursus, materi, tugas, dan pengumpulan: kumpulkan berkasnya dulu.
+  const { data: ownedCourses } = await supabase
+    .from("kursus")
+    .select("id_krsus")
+    .eq("id_tutor", parsedId.data);
+  const artifacts = mergeArtifacts(
+    await collectCourseArtifacts(
+      supabase,
+      (ownedCourses ?? []).map((c) => c.id_krsus),
+    ),
+    { ...emptyArtifacts(), avatarFolders: [target.auth_user_id] },
+  );
+
   try {
     const supabaseAdmin = createSupabaseAdminClient();
     const { error } = await supabaseAdmin.auth.admin.deleteUser(
       target.auth_user_id,
     );
     if (error) {
-      return { error: `Gagal menghapus akun tutor: ${error.message}` };
+      return { error: toUserError("Gagal menghapus akun tutor", error) };
     }
   } catch {
     return { error: "Gagal menghapus akun tutor di Supabase Auth." };
   }
+
+  await purgeStorageArtifacts(artifacts);
 
   revalidatePath("/admin");
   revalidatePath("/admin/tutor");
@@ -242,7 +257,7 @@ export async function createAnggotaByAdminAction(
     });
 
     if (error) {
-      return { error: `Gagal menambahkan anggota: ${error.message}` };
+      return { error: toUserError("Gagal menambahkan anggota", error) };
     }
   } catch {
     return { error: "Gagal menghubungi layanan admin Supabase." };
@@ -282,7 +297,7 @@ export async function updateAnggotaByAdminAction(
     .eq("id_agta", parsed.data.id_agta);
 
   if (error) {
-    return { error: `Gagal memperbarui anggota: ${error.message}` };
+    return { error: toUserError("Gagal memperbarui anggota", error) };
   }
 
   revalidatePath("/admin/anggota");
@@ -309,17 +324,25 @@ export async function deleteAnggotaByAdminAction(
     return { error: "Data anggota tidak ditemukan." };
   }
 
+  const artifacts = await collectAnggotaArtifacts(
+    supabase,
+    parsedId.data,
+    target.auth_user_id,
+  );
+
   try {
     const supabaseAdmin = createSupabaseAdminClient();
     const { error } = await supabaseAdmin.auth.admin.deleteUser(
       target.auth_user_id,
     );
     if (error) {
-      return { error: `Gagal menghapus akun anggota: ${error.message}` };
+      return { error: toUserError("Gagal menghapus akun anggota", error) };
     }
   } catch {
     return { error: "Gagal menghapus akun anggota di Supabase Auth." };
   }
+
+  await purgeStorageArtifacts(artifacts);
 
   revalidatePath("/admin");
   revalidatePath("/admin/anggota");

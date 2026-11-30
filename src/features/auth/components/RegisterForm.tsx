@@ -37,7 +37,7 @@ export function RegisterForm() {
           Buat Akun Baru
         </h1>
         <p className="mt-1.5 text-sm text-ink-muted">
-          Daftar sebagai Anggota untuk mulai belajar, atau sebagai Tutor
+          Daftar sebagai Anggota (Mahasiswa) untuk mengikuti kursus, atau Tutor
           untuk mengajar dan mengelola materi.
         </p>
       </div>
@@ -95,10 +95,10 @@ export function RegisterForm() {
               />
               <span>
                 <span className="block text-sm font-semibold text-ink">
-                  Anggota
+                  Anggota (Mahasiswa)
                 </span>
                 <span className="block text-xs text-ink-muted">
-                  Ikuti kursus, pelajari materi, dan kumpulkan tugas.
+                  Ikuti kursus, unduh materi, dan kumpulkan tugas.
                 </span>
               </span>
             </label>
@@ -122,10 +122,10 @@ export function RegisterForm() {
               />
               <span>
                 <span className="block text-sm font-semibold text-ink">
-                  Tutor
+                  Tutor (Pengajar)
                 </span>
                 <span className="block text-xs text-ink-muted">
-                  Susun kursus, unggah materi, dan beri penilaian.
+                  Susun kursus, unggah materi, dan nilai tugas.
                 </span>
               </span>
             </label>

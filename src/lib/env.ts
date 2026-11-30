@@ -16,6 +16,24 @@ export function getSupabasePublicEnv(): SupabasePublicEnv {
   return { url, anonKey };
 }
 
+/**
+ * URL publik aplikasi (dipakai untuk tautan konfirmasi email).
+ * Di production wajib diisi: fallback ke localhost akan membuat tautan verifikasi rusak.
+ */
+export function getAppUrl(): string {
+  const url = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+
+  if (url) return url;
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Variabel lingkungan NEXT_PUBLIC_APP_URL wajib diisi di production.",
+    );
+  }
+
+  return "http://localhost:3000";
+}
+
 export function getSupabaseServiceRoleKey(): string {
   if (typeof window !== "undefined") {
     throw new Error(

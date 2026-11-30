@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { toUserError } from "@/utils/errors";
 
 export const MATERI_BUCKET = "materi";
 export const JAWABAN_BUCKET = "jawaban-tugas";
@@ -84,7 +85,7 @@ export async function uploadMateriFile(
     });
 
   if (error) {
-    return { error: `Gagal mengunggah berkas materi: ${error.message}` };
+    return { error: toUserError("Gagal mengunggah berkas materi", error) };
   }
 
   return { path: objectPath };
@@ -121,7 +122,7 @@ export async function uploadJawabanFile(
     });
 
   if (error) {
-    return { error: `Gagal mengunggah berkas jawaban: ${error.message}` };
+    return { error: toUserError("Gagal mengunggah berkas jawaban", error) };
   }
 
   return { path: objectPath };
@@ -172,7 +173,7 @@ export async function uploadAvatarFile(
     });
 
   if (error) {
-    return { error: `Gagal mengunggah foto profil: ${error.message}` };
+    return { error: toUserError("Gagal mengunggah foto profil", error) };
   }
 
   const { data } = supabase.storage

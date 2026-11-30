@@ -46,7 +46,7 @@ export default async function TutorKursusPage({
     },
     {
       key: "peserta",
-      header: "Anggota",
+      header: "Pendaftar",
       render: (row) => (
         <span className="tabular-nums">{row.totalPendaftar} Anggota</span>
       ),
